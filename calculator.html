@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 30px;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .calculator-header h1 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .calculator-header p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .mode-switch {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f1f3f4;
+            color: #666;
+        }
+
+        .mode-btn.active {
+            background: #4285f4;
+            color: white;
+        }
+
+        .display {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .display .previous {
+            font-size: 18px;
+            color: #999;
+            min-height: 28px;
+            margin-bottom: 8px;
+        }
+
+        .display .current {
+            font-size: 42px;
+            font-weight: 700;
+            color: #333;
+            min-height: 56px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            background: #f1f3f4;
+            border: none;
+            border-radius: 14px;
+            padding: 18px 12px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #333;
+        }
+
+        .btn:hover {
+            background: #e8eaed;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.operator {
+            background: #4285f4;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background: #3367d6;
+        }
+
+        .btn.function {
+            background: #dadce0;
+            color: #333;
+        }
+
+        .btn.function:hover {
+            background: #cfd1d4;
+        }
+
+        .btn.equals {
+            background: #1a73e8;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn.equals:hover {
+            background: #1557b0;
+        }
+
+        .btn.clear {
+            background: #ea4335;
+            color: white;
+        }
+
+        .btn.clear:hover {
+            background: #d93025;
+        }
+
+        .btn.delete {
+            background: #fbbc05;
+            color: white;
+        }
+
+        .btn.delete:hover {
+            background: #f59e0b;
+        }
+
+        .btn.scientific {
+            background: #81c995;
+            color: white;
+        }
+
+        .btn.scientific:hover {
+            background: #67b87e;
+        }
+
+        .btn.const {
+            background: #9c27b0;
+            color: white;
+        }
+
+        .btn.const:hover {
+            background: #7b1fa2;
+        }
+
+        .history-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .history-section h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-section button {
+            background: none;
+            border: none;
+            color: #4285f4;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .history-section button:hover {
+            text-decoration: underline;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item .expression {
+            color: #666;
+        }
+
+        .history-item .result {
+            color: #333;
+            font-weight: 600;
+        }
+
+        @media (max-width: 560px) {
+            .calculator-container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+
+            .btn {
+                padding: 14px 8px;
+                font-size: 14px;
+            }
+
+            .display .current {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1>🧮 智能计算器</h1>
+            <p>支持基础运算和高级数学函数</p>
+        </div>
+
+        <div class="mode-switch">
+            <button class="mode-btn active" onclick="switchMode('basic')">基础</button>
+            <button class="mode-btn" onclick="switchMode('scientific')">科学</button>
+        </div>
+
+        <div class="display">
+            <div class="previous" id="previous-display"></div>
+            <div class="current" id="current-display">0</div>
+        </div>
+
+        <div class="buttons" id="buttons">
+            <div id="basic-buttons">
+                <button class="btn function clear" onclick="clearDisplay()">C</button>
+                <button class="btn function delete" onclick="deleteLast()">⌫</button>
+                <button class="btn function" onclick="appendToDisplay('%')">%</button>
+                <button class="btn function" onclick="appendToDisplay('(')"> ( </button>
+                <button class="btn function" onclick="appendToDisplay(')')"> ) </button>
+
+                <button class="btn" onclick="appendToDisplay('7')">7</button>
+                <button class="btn" onclick="appendToDisplay('8')">8</button>
+                <button class="btn" onclick="appendToDisplay('9')">9</button>
+                <button class="btn operator" onclick="setOperator('/')">÷</button>
+                <button class="btn operator" onclick="setOperator('*')">×</button>
+
+                <button class="btn" onclick="appendToDisplay('4')">4</button>
+                <button class="btn" onclick="appendToDisplay('5')">5</button>
+                <button class="btn" onclick="appendToDisplay('6')">6</button>
+                <button class="btn operator" onclick="setOperator('-')">−</button>
+                <button class="btn operator" onclick="setOperator('+')">+</button>
+
+                <button class="btn" onclick="appendToDisplay('1')">1</button>
+                <button class="btn" onclick="appendToDisplay('2')">2</button>
+                <button class="btn" onclick="appendToDisplay('3')">3</button>
+                <button class="btn equals" onclick="calculate()">=</button>
+                <button class="btn" onclick="appendToDisplay('.')">.</button>
+
+                <button class="btn" onclick="appendToDisplay('0')">0</button>
+                <button class="btn function" onclick="appendToDisplay('±')">±</button>
+                <button class="btn scientific" onclick="calculateFunction('sqrt')">√</button>
+                <button class="btn scientific" onclick="calculateFunction('square')">x²</button>
+                <button class="btn scientific" onclick="calculateFunction('cube')">x³</button>
+            </div>
+
+            <div id="scientific-buttons" style="display: none;">
+                <button class="btn function clear" onclick="clearDisplay()">C</button>
+                <button class="btn function delete" onclick="deleteLast()">⌫</button>
+                <button class="btn function" onclick="appendToDisplay('%')">%</button>
+                <button class="btn function" onclick="appendToDisplay('(')"> ( </button>
+                <button class="btn function" onclick="appendToDisplay(')')"> ) </button>
+
+                <button class="btn scientific" onclick="calculateFunction('sin')">sin</button>
+                <button class="btn scientific" onclick="calculateFunction('cos')">cos</button>
+                <button class="btn scientific" onclick="calculateFunction('tan')">tan</button>
+                <button class="btn scientific" onclick="calculateFunction('asin')">asin</button>
+                <button class="btn scientific" onclick="calculateFunction('acos')">acos</button>
+
+                <button class="btn scientific" onclick="calculateFunction('sinh')">sinh</button>
+                <button class="btn scientific" onclick="calculateFunction('cosh')">cosh</button>
+                <button class="btn scientific" onclick="calculateFunction('tanh')">tanh</button>
+                <button class="btn scientific" onclick="calculateFunction('log')">log</button>
+                <button class="btn scientific" onclick="calculateFunction('ln')">ln</button>
+
+                <button class="btn scientific" onclick="calculateFunction('sqrt')">√</button>
+                <button class="btn scientific" onclick="calculateFunction('cbrt')">∛</button>
+                <button class="btn scientific" onclick="calculateFunction('square')">x²</button>
+                <button class="btn scientific" onclick="calculateFunction('cube')">x³</button>
+                <button class="btn scientific" onclick="calculateFunction('power')">x^y</button>
+
+                <button class="btn const" onclick="appendToDisplay(Math.PI.toFixed(10))">π</button>
+                <button class="btn const" onclick="appendToDisplay(Math.E.toFixed(10))">e</button>
+                <button class="btn scientific" onclick="calculateFunction('abs')">|x|</button>
+                <button class="btn scientific" onclick="calculateFunction('factorial')">x!</button>
+                <button class="btn equals" onclick="calculate()">=</button>
+
+                <button class="btn" onclick="appendToDisplay('7')">7</button>
+                <button class="btn" onclick="appendToDisplay('8')">8</button>
+                <button class="btn" onclick="appendToDisplay('9')">9</button>
+                <button class="btn operator" onclick="setOperator('/')">÷</button>
+                <button class="btn operator" onclick="setOperator('*')">×</button>
+
+                <button class="btn" onclick="appendToDisplay('4')">4</button>
+                <button class="btn" onclick="appendToDisplay('5')">5</button>
+                <button class="btn" onclick="appendToDisplay('6')">6</button>
+                <button class="btn operator" onclick="setOperator('-')">−</button>
+                <button class="btn operator" onclick="setOperator('+')">+</button>
+
+                <button class="btn" onclick="appendToDisplay('1')">1</button>
+                <button class="btn" onclick="appendToDisplay('2')">2</button>
+                <button class="btn" onclick="appendToDisplay('3')">3</button>
+                <button class="btn" onclick="appendToDisplay('.')">.</button>
+                <button class="btn function" onclick="appendToDisplay('±')">±</button>
+
+                <button class="btn" onclick="appendToDisplay('0')">0</button>
+                <button class="btn" onclick="appendToDisplay('00')">00</button>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3>计算历史 <button onclick="clearHistory()">清空</button></h3>
+            <div class="history-list" id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentDisplay = '';
+        let previousDisplay = '';
+        let operator = null;
+        let history = [];
+        let currentMode = 'basic';
+        let pendingFunction = null;
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.mode-btn:nth-child(${mode === 'basic' ? 1 : 2})`).classList.add('active');
+            document.getElementById('basic-buttons').style.display = mode === 'basic' ? 'contents' : 'none';
+            document.getElementById('scientific-buttons').style.display = mode === 'scientific' ? 'contents' : 'none';
+        }
+
+        function appendToDisplay(value) {
+            if (value === '.' && currentDisplay.includes('.')) return;
+            if (value === '%') {
+                if (currentDisplay) {
+                    currentDisplay = (parseFloat(currentDisplay) / 100).toString();
+                    updateDisplay();
+                }
+                return;
+            }
+            if (value === '±') {
+                if (currentDisplay) {
+                    currentDisplay = currentDisplay.startsWith('-') ? currentDisplay.slice(1) : '-' + currentDisplay;
+                    updateDisplay();
+                }
+                return;
+            }
+            currentDisplay += value;
+            updateDisplay();
+        }
+
+        function setOperator(op) {
+            if (!currentDisplay && !previousDisplay) return;
+            if (previousDisplay && operator && currentDisplay) {
+                calculate();
+            }
+            operator = op;
+            previousDisplay = currentDisplay || previousDisplay;
+            currentDisplay = '';
+            updateDisplay();
+        }
+
+        function calculateFunction(funcName) {
+            if (!currentDisplay && currentDisplay !== '0') return;
+
+            const num = parseFloat(currentDisplay);
+            let result;
+            let expression = `${funcName}(${currentDisplay})`;
+
+            switch (funcName) {
+                case 'sin':
+                    result = Math.sin(num * Math.PI / 180);
+                    break;
+                case 'cos':
+                    result = Math.cos(num * Math.PI / 180);
+                    break;
+                case 'tan':
+                    result = Math.tan(num * Math.PI / 180);
+                    break;
+                case 'asin':
+                    result = Math.asin(num) * 180 / Math.PI;
+                    break;
+                case 'acos':
+                    result = Math.acos(num) * 180 / Math.PI;
+                    break;
+                case 'sinh':
+                    result = Math.sinh(num);
+                    break;
+                case 'cosh':
+                    result = Math.cosh(num);
+                    break;
+                case 'tanh':
+                    result = Math.tanh(num);
+                    break;
+                case 'log':
+                    result = Math.log10(num);
+                    break;
+                case 'ln':
+                    result = Math.log(num);
+                    break;
+                case 'sqrt':
+                    result = Math.sqrt(num);
+                    expression = `√${currentDisplay}`;
+                    break;
+                case 'cbrt':
+                    result = Math.cbrt(num);
+                    expression = `∛${currentDisplay}`;
+                    break;
+                case 'square':
+                    result = Math.pow(num, 2);
+                    expression = `${currentDisplay}²`;
+                    break;
+                case 'cube':
+                    result = Math.pow(num, 3);
+                    expression = `${currentDisplay}³`;
+                    break;
+                case 'power':
+                    pendingFunction = 'power';
+                    previousDisplay = currentDisplay + ' ^';
+                    currentDisplay = '';
+                    updateDisplay();
+                    return;
+                case 'abs':
+                    result = Math.abs(num);
+                    expression = `|${currentDisplay}|`;
+                    break;
+                case 'factorial':
+                    result = factorial(num);
+                    expression = `${currentDisplay}!`;
+                    break;
+                default:
+                    return;
+            }
+
+            if (isNaN(result) || !isFinite(result)) {
+                showError('无效输入');
+                return;
+            }
+
+            history.push({ expression, result: result.toString() });
+            saveHistory();
+            
+            currentDisplay = result.toString();
+            updateDisplay();
+            updateHistoryList();
+        }
+
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function calculate() {
+            if (!currentDisplay && !previousDisplay) return;
+            
+            let result;
+            let expression;
+
+            if (pendingFunction === 'power') {
+                const base = parseFloat(previousDisplay.split(' ^')[0]);
+                const exponent = parseFloat(currentDisplay);
+                result = Math.pow(base, exponent);
+                expression = `${base} ^ ${exponent}`;
+                pendingFunction = null;
+            } else if (previousDisplay && operator && currentDisplay) {
+                const prev = parseFloat(previousDisplay);
+                const curr = parseFloat(currentDisplay);
+
+                switch (operator) {
+                    case '+':
+                        result = prev + curr;
+                        break;
+                    case '-':
+                        result = prev - curr;
+                        break;
+                    case '*':
+                        result = prev * curr;
+                        break;
+                    case '/':
+                        if (curr === 0) {
+                            showError('不能除以零');
+                            return;
+                        }
+                        result = prev / curr;
+                        break;
+                    default:
+                        return;
+                }
+                expression = `${previousDisplay} ${operator} ${currentDisplay}`;
+            } else {
+                return;
+            }
+
+            if (isNaN(result) || !isFinite(result)) {
+                showError('计算错误');
+                return;
+            }
+
+            history.push({ expression, result: result.toString() });
+            saveHistory();
+
+            previousDisplay = '';
+            currentDisplay = result.toString();
+            operator = null;
+            updateDisplay();
+            updateHistoryList();
+        }
+
+        function clearDisplay() {
+            currentDisplay = '';
+            previousDisplay = '';
+            operator = null;
+            pendingFunction = null;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            currentDisplay = currentDisplay.slice(0, -1);
+            updateDisplay();
+        }
+
+        function showError(message) {
+            currentDisplay = message;
+            updateDisplay();
+            setTimeout(() => {
+                currentDisplay = '';
+                updateDisplay();
+            }, 2000);
+        }
+
+        function updateDisplay() {
+            document.getElementById('current-display').textContent = currentDisplay || '0';
+            document.getElementById('previous-display').textContent = previousDisplay;
+        }
+
+        function updateHistoryList() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = history.map(item => 
+                `<div class="history-item">
+                    <span class="expression">${item.expression}</span>
+                    <span class="result">${item.result}</span>
+                </div>`
+            ).join('');
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+
+        function clearHistory() {
+            history = [];
+            saveHistory();
+            updateHistoryList();
+        }
+
+        function saveHistory() {
+            localStorage.setItem('calculatorHistory', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('calculatorHistory');
+            if (saved) {
+                history = JSON.parse(saved);
+                updateHistoryList();
+            }
+        }
+
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                appendToDisplay(key);
+            } else if (key === '.') {
+                appendToDisplay('.');
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                setOperator(key);
+            } else if (key === '=' || key === 'Enter') {
+                calculate();
+            } else if (key === 'Escape') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            } else if (key === 'p' || key === 'P') {
+                appendToDisplay(Math.PI.toFixed(10));
+            } else if (key === 'e' || key === 'E') {
+                appendToDisplay(Math.E.toFixed(10));
+            }
+        });
+
+        loadHistory();
+    </script>
+</body>
+</html>

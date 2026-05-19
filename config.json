@@ -1,0 +1,7 @@
+{
+    "name": "智能助手",
+    "description": "一个强大的智能体，能够执行多种任务",
+    "api_key": "",
+    "model": "gpt-4o-mini",
+    "max_tokens": 4096
+}
