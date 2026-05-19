@@ -2,7 +2,11 @@
 
 一个功能强大的智能体系统，包含智能计算器和多功能助手。
 
-## 📁 项目结构
+## 🖼️ 计算器预览
+
+![智能计算器](https://api.microlink.io/?url=https://raw.githubusercontent.com/0419yangyunhua/calculator/master/calculator.html&screenshot=true&meta=false)
+
+## �� 项目结构
 
 ```
 zhinenti/
